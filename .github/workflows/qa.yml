@@ -1,0 +1,62 @@
+name: AVN·CAN QA E2E
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bug_mode:
+        description: '가상 결함 주입 모드 (0=정상, 1=R단 카메라 가려짐, 2=USM 잠금 미작동)'
+        required: true
+        type: choice
+        default: '0'
+        options:
+          - '0'
+          - '1'
+          - '2'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  e2e-qa:
+    runs-on: ubuntu-latest
+    env:
+      BUG_MODE: ${{ github.event.inputs.bug_mode || '0' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run SSOT E2E tests (TC-01 ~ TC-08)
+        run: npm run test:e2e
+
+      - name: Upload Playwright reports & results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report-bug-mode-${{ env.BUG_MODE }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
+
+      - name: Report failures to GitHub Issues (with deduplication)
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node scripts/report-to-github.mjs

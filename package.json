@@ -1,0 +1,18 @@
+{
+  "name": "avn-can-qa-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "가상 AVN·CAN 우선순위 상태 머신 데모 및 SSOT 기반 Playwright E2E/GitHub 이슈 자동화 패키지",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:bug1": "BUG_MODE=1 playwright test",
+    "test:e2e:bug2": "BUG_MODE=2 playwright test",
+    "report:github": "node scripts/report-to-github.mjs",
+    "report:github:dry": "DRY_RUN=1 node scripts/report-to-github.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0"
+  }
+}

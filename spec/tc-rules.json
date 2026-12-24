@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "avn-can-qa-demo",
+  "disclaimer": "본 프로젝트는 특정 기업·차종·완성차(OEM)의 실제 사양, 소스 코드, CAN ID/DBC, 내부 화면 및 테스트 문서를 전혀 포함하지 않습니다. 공개된 일반 차량용 인포테인먼트(AVN) 동작 개념을 바탕으로, 개인의 SW QA 설계·자동화 역량을 보여주기 위해 독립적으로 구성한 가상 시뮬레이션 데모 환경입니다.",
+  "frequencyPolicy": {
+    "description": "동일 TC의 오픈 이슈가 이미 존재할 경우 누적 재실패 횟수를 증가시켜 frequency를 갱신합니다.",
+    "thresholds": {
+      "1": "Rare (1회 실패)",
+      "2": "Intermittent (2회 누적)",
+      "3+": "Always (3회 이상 반복)"
+    }
+  },
+  "rules": [
+    {
+      "id": "TC-01",
+      "title": "IGN OFF 최우선 전원 차단",
+      "category": "Priority",
+      "area": "power",
+      "severity": "Critical",
+      "priority": "P0",
+      "frequency": {
+        "default": "Always",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "전원 차단 시 화면/음성 출력 잔존은 기본 전원 사양 및 안전 요구사항 위반",
+      "impact": "전원 관리 모듈 전체 및 방전/오작동 리스크",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작",
+        "가상 시뮬레이터 URL 쿼리 ?bug=<mode> 적용"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "AV_PLAY", "testId": "btn-av-play", "label": "미디어 재생 (AV_PLAY)" },
+        { "action": "VR_START", "testId": "btn-vr-start", "label": "음성인식 호출 (VR_START)" },
+        { "action": "IGN_OFF", "testId": "btn-ign-off", "label": "전원 끄기 (IGN_OFF)" }
+      ],
+      "expected": {
+        "activeScreen": "IGN_OFF"
+      },
+      "expectedDesc": "활성 모듈(AV/VR)이 있어도 IGN_OFF 즉시 최상위 화면이 IGN_OFF로 전환",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-02",
+      "title": "R단 후방카메라 진입 우선순위",
+      "category": "Priority",
+      "area": "rear-camera",
+      "severity": "Critical",
+      "priority": "P0",
+      "frequency": {
+        "default": "Always",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "후진 시 후방 시야 미확보는 직접적인 안전 위험 요소",
+      "impact": "후진 안전 보조 디스플레이 전역",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "AV_PLAY", "testId": "btn-av-play", "label": "미디어 재생 (AV_PLAY)" },
+        { "action": "GEAR_R", "testId": "btn-gear-r", "label": "후진 기어 전환 (GEAR_R)" }
+      ],
+      "expected": {
+        "activeScreen": "REAR_CAMERA",
+        "rearCameraVisible": true
+      },
+      "expectedDesc": "AV 재생 중 R단 전환 시 후방카메라 화면이 즉시 최상위 표시",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-03",
+      "title": "R단 후방카메라 중 BT 전화 수신 시 카메라 유지",
+      "category": "Safety / Overlay",
+      "area": "rear-camera-overlay",
+      "severity": "Critical",
+      "priority": "P0",
+      "frequency": {
+        "default": "Always",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "후진 중 통화 UI가 카메라 화면을 덮으면 후방 시야 상실로 안전 직결 결함",
+      "impact": "REAR_CAMERA · BT_CALL 간 Z-order 및 우선순위 중재 로직",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작",
+        "bug_mode=1 주입 시 재현 가능"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "BT_CONN", "testId": "btn-bt-toggle", "label": "블루투스 연결 (BT_CONN)" },
+        { "action": "GEAR_R", "testId": "btn-gear-r", "label": "후진 기어 전환 (GEAR_R)" },
+        { "action": "BT_CALL_IN", "testId": "btn-bt-call-in", "label": "전화 수신 (BT_CALL_IN)" }
+      ],
+      "expected": {
+        "activeScreen": "REAR_CAMERA",
+        "rearCameraVisible": true
+      },
+      "expectedDesc": "후방카메라 활성 중 BT 전화가 수신되어도 카메라 오버레이가 통화 UI에 가려지지 않음",
+      "faultInjectionHint": "bug_mode=1"
+    },
+    {
+      "id": "TC-04",
+      "title": "D단 주행 중 BT 전화 수신 우선순위",
+      "category": "Priority",
+      "area": "bt-call",
+      "severity": "Major",
+      "priority": "P1",
+      "frequency": {
+        "default": "Intermittent",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "수신 통화 응답 실패 시 핵심 핸즈프리 기능 저하",
+      "impact": "BT_CALL · VR 상태 중재 흐름",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "GEAR_D", "testId": "btn-gear-d", "label": "주행 기어 전환 (GEAR_D)" },
+        { "action": "BT_CONN", "testId": "btn-bt-toggle", "label": "블루투스 연결 (BT_CONN)" },
+        { "action": "VR_START", "testId": "btn-vr-start", "label": "음성인식 호출 (VR_START)" },
+        { "action": "BT_CALL_IN", "testId": "btn-bt-call-in", "label": "전화 수신 (BT_CALL_IN)" }
+      ],
+      "expected": {
+        "activeScreen": "BT_CALL"
+      },
+      "expectedDesc": "VR 및 D단 상태에서 BT 전화 수신 시 통화 화면이 최상위 표시",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-05",
+      "title": "BT 통화 종료 후 VR 화면 복귀",
+      "category": "Recovery",
+      "area": "bt-call",
+      "severity": "Minor",
+      "priority": "P2",
+      "frequency": {
+        "default": "Rare",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "통화 종료 후 사용자 컨텍스트 복원 누락으로 UX 불편 초래",
+      "impact": "통화 종료 후 화면 스택 복귀",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "BT_CONN", "testId": "btn-bt-toggle", "label": "블루투스 연결 (BT_CONN)" },
+        { "action": "VR_START", "testId": "btn-vr-start", "label": "음성인식 호출 (VR_START)" },
+        { "action": "BT_CALL_IN", "testId": "btn-bt-call-in", "label": "전화 수신 (BT_CALL_IN)" },
+        { "action": "BT_CALL_END", "testId": "btn-bt-call-end", "label": "통화 종료 (BT_CALL_END)" }
+      ],
+      "expected": {
+        "activeScreen": "VR"
+      },
+      "expectedDesc": "통화 종료 시 직전 상위 활성 모듈인 VR 화면으로 정상 복귀",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-06",
+      "title": "VR 호출 시 AV 미디어 상위 표시",
+      "category": "Priority",
+      "area": "vr",
+      "severity": "Minor",
+      "priority": "P2",
+      "frequency": {
+        "default": "Rare",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "음성인식 피드백 미노출 시 명령 수행 여부 확인 불가",
+      "impact": "VR · AV 계층 전환",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "AV_PLAY", "testId": "btn-av-play", "label": "미디어 재생 (AV_PLAY)" },
+        { "action": "VR_START", "testId": "btn-vr-start", "label": "음성인식 호출 (VR_START)" }
+      ],
+      "expected": {
+        "activeScreen": "VR"
+      },
+      "expectedDesc": "AV 재생 중 VR 호출 시 VR 화면이 AV 위에 표시",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-07",
+      "title": "차속 경계값(10 km/h) USM 조작 허용",
+      "category": "Boundary",
+      "area": "usm-lock",
+      "severity": "Major",
+      "priority": "P1",
+      "frequency": {
+        "default": "Intermittent",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "정상 허용 구간에서 오잠금 발생 시 설정 기능 사용 불가",
+      "impact": "차속 경계값(<=10 km/h) USM 판정 로직",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "GEAR_D", "testId": "btn-gear-d", "label": "주행 기어 전환 (GEAR_D)" },
+        { "action": "SPEED_KMH", "value": 10, "testId": "btn-speed-10", "label": "차속 10 km/h 설정" },
+        { "action": "USM_OPEN", "testId": "btn-usm-open", "label": "USM 열기 (USM_OPEN)" }
+      ],
+      "expected": {
+        "activeScreen": "USM",
+        "usmLocked": false
+      },
+      "expectedDesc": "차속이 임계값 이하(10 km/h)일 때는 USM 화면 진입 및 조작 허용",
+      "faultInjectionHint": null
+    },
+    {
+      "id": "TC-08",
+      "title": "차속 초과(11 km/h) USM 주행 중 조작 제한",
+      "category": "Safety / Boundary",
+      "area": "usm-lock",
+      "severity": "Major",
+      "priority": "P1",
+      "frequency": {
+        "default": "Always",
+        "policy": "CI 실행 누적 실패 횟수 기준 자동 산정 (1회 Rare, 2회 Intermittent, 3회+ Always)"
+      },
+      "triageReason": "주행 중 설정 메뉴 조작 허용은 운전자 주의 분산 및 규제/안전 리스크 유발",
+      "impact": "주행 중 조작 제한(USM 잠금) 인터록 전역",
+      "preconditions": [
+        "초기 상태(IGN_OFF, 기어 P, 차속 0 km/h)에서 시작",
+        "bug_mode=2 주입 시 재현 가능"
+      ],
+      "steps": [
+        { "action": "IGN_ON", "testId": "btn-ign-on", "label": "전원 켜기 (IGN_ON)" },
+        { "action": "GEAR_D", "testId": "btn-gear-d", "label": "주행 기어 전환 (GEAR_D)" },
+        { "action": "SPEED_KMH", "value": 11, "testId": "btn-speed-11", "label": "차속 11 km/h 설정" },
+        { "action": "USM_OPEN", "testId": "btn-usm-open", "label": "USM 열기 (USM_OPEN)" }
+      ],
+      "expected": {
+        "usmLocked": true
+      },
+      "expectedDesc": "차속 10 km/h 초과(11 km/h) 시 USM 조작 제한(잠금)이 즉시 작동",
+      "faultInjectionHint": "bug_mode=2"
+    }
+  ]
+}
