@@ -6,6 +6,7 @@
 업데이트마다 손으로 반복하는 회귀 확인을 줄이고, 사람은 판단이 필요한 검증에 집중하는 과정을 고민하며 만든 개인 프로젝트입니다. 업무에서 만들거나 사용한 도구가 아니며, AI 에이전트를 활용해 작성했습니다.
 
 - **데모:** https://agagtmdtlr.github.io/avn-can-qa-demo/
+- **슬라이드:** https://agagtmdtlr.github.io/avn-can-qa-demo/slides.html (방향키로 넘기기, PDF로 저장)
 
 ## 과정
 
@@ -41,18 +42,21 @@
 ```text
 avn-can-qa-demo/
 ├─ index.html                  # 첫 화면: 녹화부터 판정까지 5단계 안내와 결과
+├─ slides.html                 # 같은 내용을 슬라이드 7장으로 보기, 결과와 횟수는 매크로를 재생해서 채움
 ├─ avn.html                    # 가상 AVN만 있는 화면 (?build=1.0 | 1.1 | 1.2), Playwright 대상
 ├─ console.html                # 상세 콘솔 (이전 첫 화면, TC-01 ~ TC-08)
 ├─ js/
 │  ├─ avn.js                   # 가상 AVN (검증 대상)
 │  ├─ macro.js                 # 녹화와 재생
-│  └─ tour.js                  # 첫 화면의 안내와 결과표
+│  ├─ tour.js                  # 첫 화면의 안내와 결과표
+│  └─ slides.js                # 슬라이드 넘기기, PDF 저장, 결과와 횟수 그래프
 ├─ macros/regression.json      # 녹화한 매크로 6개와 기대 결과
 ├─ spec/tc-rules.json          # TC-01 ~ TC-08 규칙
 ├─ tests/e2e/
 │  ├─ macros.spec.ts           # 매크로를 세 버전에서 재생
 │  ├─ record.spec.ts           # 다시 녹화해도 같은 매크로가 나오는지 확인
 │  ├─ tour.spec.ts             # 첫 화면 확인 (컴퓨터, 휴대폰 크기)
+│  ├─ slides.spec.ts           # 슬라이드가 첫 화면의 결과와 같은지, PDF가 7쪽인지 확인
 │  └─ avn.spec.ts              # 상세 콘솔의 TC-01 ~ TC-08
 ├─ scripts/
 │  ├─ serve.mjs                # 로컬 확인용 정적 서버

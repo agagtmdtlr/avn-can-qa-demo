@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>한 번 녹화한 터치로 회귀 테스트하기 (슬라이드) | 가상 AVN 데모</title>
+  <meta name="description" content="가상 AVN 회귀 테스트 데모를 슬라이드 일곱 장으로 정리한 개인 프로젝트 소개입니다." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f5c'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f0c25a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/demo.css" />
+  <link rel="stylesheet" href="css/slides.css" />
+</head>
+<body class="slides">
+  <header class="deck-top">
+    <a href="index.html">데모로 돌아가기</a>
+    <ol class="tabs" id="tabs"></ol>
+    <button type="button" class="btn" id="pdf" data-testid="pdf">PDF로 저장</button>
+  </header>
+
+  <!-- 버전별 결과, 개수, 화면은 js/slides.js가 macros/regression.json을 재생해서 채워요. -->
+  <main class="track" id="track" data-testid="track">
+    <section class="slide" data-name="문제" aria-label="1. 문제"><div class="paper"><div class="body two">
+      <div class="words">
+        <p class="small name">가상 AVN 회귀 테스트 데모</p>
+        <h1>같은 확인을 업데이트마다 손으로 반복해요</h1>
+        <p>반복에 시간을 쓰면 정해진 항목 밖의 이슈를 찾을 시간이 부족해져요.</p>
+        <p class="small" id="todo-count"></p>
+      </div>
+      <div class="sheet"><table class="matrix" id="todo"></table></div>
+    </div></div></section>
+
+    <section class="slide" data-name="아이디어" aria-label="2. 아이디어"><div class="paper"><div class="body">
+      <h2>터치를 한 번 녹화해 매크로로 다시 써요</h2>
+      <p>누른 위치 대신 버튼 이름을 저장해요. 새 버전에서 버튼이 옮겨져도 같은 버튼을 찾아요.</p>
+      <div class="pair">
+        <figure><div class="bench" id="idea-old"></div><figcaption id="idea-old-note"></figcaption></figure>
+        <figure><div class="bench" id="idea-new"></div><figcaption id="idea-new-note"></figcaption></figure>
+      </div>
+    </div></div></section>
+
+    <section class="slide" data-name="흐름" aria-label="3. 흐름"><div class="paper"><div class="body">
+      <h2>녹화한 순서를 새 버전에서 재생해 비교해요</h2>
+      <p id="flow-case"></p>
+      <ol class="flow">
+        <li><div class="bench" id="flow-record"></div><div><h3>녹화</h3><p id="flow-record-note"></p></div></li>
+        <li><div class="file" id="flow-file"></div><div><h3>저장</h3><p>버튼 이름을 남기고, 무엇이 맞는지는 사람이 정해요.</p></div></li>
+        <li><div class="bench" id="flow-replay"></div><div><h3>재생 <span id="flow-replay-tag"></span></h3><p>버튼 위치가 바뀐 v1.1에서 같은 순서로 눌러요.</p></div></li>
+        <li><div class="bench" id="flow-judge"></div><div><h3>판정 <span id="flow-judge-tag"></span></h3><p>결함을 심은 v1.2에서 기대와 다른 곳을 찾아요.</p></div></li>
+      </ol>
+    </div></div></section>
+
+    <section class="slide" data-name="결과" aria-label="4. 결과"><div class="paper"><div class="body two">
+      <div class="words">
+        <h2 id="result-title" data-testid="result-title" role="status">매크로를 재생하고 있어요</h2>
+        <p>v1.2에는 매크로가 찾아내는지 보려고 결함 2건을 일부러 심었어요.</p>
+        <div id="result-fails"></div>
+      </div>
+      <div class="sheet"><table class="matrix" id="result" data-testid="slide-results"></table>
+        <p class="small">이 화면을 열 때 매크로 파일을 실제로 재생한 결과예요.</p></div>
+    </div></div></section>
+
+    <section class="slide" data-name="횟수" aria-label="5. 손이 가는 횟수"><div class="paper"><div class="body two">
+      <div class="words">
+        <h2 id="effort-title" data-testid="effort-title">손이 가는 횟수를 비교해요</h2>
+        <p>수동은 확인 항목에 버전 수를 곱한 만큼 늘어요. 자동화는 항목마다 한 번 녹화하고, 실패한 것만 사람이 판단해요.</p>
+        <p class="small" id="effort-note"></p>
+      </div>
+      <div class="chart" id="chart" data-testid="chart"></div>
+    </div></div></section>
+
+    <section class="slide" data-name="역할" aria-label="6. 역할 나누기"><div class="paper"><div class="body">
+      <h2>매크로가 도는 동안 QA는 다른 검증을 할 수 있어요</h2>
+      <p>이 데모가 목표로 하는 역할 나누기예요. 데모에서도 세 버전의 재생이 동시에 돌아가요.</p>
+      <table class="roles">
+        <thead><tr><td></td><th scope="col">수동</th><th scope="col">자동화와 함께</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">회귀 확인</th><td>사람이 버전마다 다시 눌러요</td><td>매크로가 버전마다 다시 눌러요</td></tr>
+          <tr><th scope="row">같은 시간에 QA는</th><td>회귀 확인을 해요. 다른 검증은 그다음이에요</td><td>최신 사양을 보며 체크리스트 밖의 상황을 찾고, 이상한 동작을 재현해요</td></tr>
+          <tr><th scope="row">사람이 꼭 필요한 때</th><td>처음부터 끝까지</td><td>실패가 결함인지 판단할 때, 기대 결과를 고칠 때</td></tr>
+        </tbody>
+      </table>
+    </div></div></section>
+
+    <section class="slide" data-name="만든 방식" aria-label="7. 만든 방식과 링크"><div class="paper"><div class="body">
+      <h2>가상 AVN으로 만든 개인 프로젝트예요</h2>
+      <p>업무에서 만들거나 사용한 도구가 아니에요. AI 에이전트를 활용해 만들었어요.</p>
+      <table class="facts about">
+        <tr><th scope="row">검증 대상</th><td>웹으로 만든 가상 AVN. 화면과 규칙은 이 데모를 위해 정했고, 실제 차량 기기에는 터치를 보내지 않아요.</td></tr>
+        <tr><th scope="row">자동 실행</th><td>같은 매크로 파일을 GitHub Actions에서 Playwright로도 재생해요.</td></tr>
+        <tr><th scope="row">데모</th><td><a href="https://agagtmdtlr.github.io/avn-can-qa-demo/">agagtmdtlr.github.io/avn-can-qa-demo</a></td></tr>
+        <tr><th scope="row">코드</th><td><a href="https://github.com/agagtmdtlr/avn-can-qa-demo">github.com/agagtmdtlr/avn-can-qa-demo</a></td></tr>
+      </table>
+    </div></div></section>
+  </main>
+
+  <nav class="deck-nav" aria-label="슬라이드 넘기기">
+    <button type="button" class="btn" id="prev">이전</button>
+    <span id="count" data-testid="count" aria-live="polite"></span>
+    <button type="button" class="btn btn-main" id="next">다음</button>
+  </nav>
+
+  <script src="js/avn.js"></script>
+  <script src="js/macro.js"></script>
+  <script src="js/slides.js"></script>
+</body>
+</html>
