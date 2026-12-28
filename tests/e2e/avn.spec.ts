@@ -36,7 +36,7 @@ const bugMode = process.env.BUG_MODE ?? '0';
 test.describe(`AVN·CAN SSOT E2E 검증 (bug_mode=${bugMode})`, () => {
   for (const rule of tcRulesDoc.rules) {
     test(`[${rule.id}] ${rule.title}`, async ({ page }) => {
-      await page.goto(`/?bug=${encodeURIComponent(bugMode)}`);
+      await page.goto(`/console.html?bug=${encodeURIComponent(bugMode)}`);
       await expect(page.getByTestId('disclaimer-banner')).toBeVisible();
 
       for (const step of rule.steps) {

@@ -28,7 +28,7 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: `node -e "import('node:http').then(({createServer})=>import('node:fs').then(({readFileSync})=>createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(readFileSync('index.html'));}).listen(${PORT},'127.0.0.1')))"`,
+        command: `node scripts/serve.mjs ${PORT}`,
         url: BASE_URL,
         reuseExistingServer: !process.env.CI,
         timeout: 15_000

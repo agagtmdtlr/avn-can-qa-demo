@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>가상 AVN</title>
+  <link rel="stylesheet" href="css/demo.css" />
+</head>
+<body>
+  <!-- 검증 대상만 있는 화면. Playwright가 여기서 매크로를 재생해요. 예: avn.html?build=1.2 -->
+  <main class="alone">
+    <h1>가상 AVN</h1>
+    <div class="bench" id="bench"></div>
+    <p class="note">실제 차량이나 제품과 관계없는 가상 화면이에요. <a href="index.html">데모로 돌아가기</a></p>
+  </main>
+  <script src="js/avn.js"></script>
+  <script>
+    const wanted = new URLSearchParams(location.search).get('build');
+    Avn.create(document.getElementById('bench'), Avn.builds.includes(wanted) ? wanted : '1.0');
+  </script>
+</body>
+</html>

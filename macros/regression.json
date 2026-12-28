@@ -1,0 +1,92 @@
+{
+  "recordedOn": "1.0",
+  "start": "전원 켜짐, P단, 0 km/h, 홈 화면",
+  "macros": [
+    {
+      "id": "M-01",
+      "title": "멈춰 있을 때 설정 바꾸기",
+      "steps": [
+        {"action": "TOUCH", "testId": "home-settings", "label": "설정"},
+        {"action": "TOUCH", "testId": "settings-night", "label": "야간 화면"}
+      ],
+      "checks": [
+        {"testId": "night-state", "text": "켜짐", "where": "야간 화면 상태"}
+      ],
+      "why": "차가 멈춰 있으면 설정을 바꿀 수 있어요."
+    },
+    {
+      "id": "M-02",
+      "title": "음악을 틀고 달리며 설정 열기",
+      "relatedTc": "TC-08",
+      "steps": [
+        {"action": "TOUCH", "testId": "home-media", "label": "미디어"},
+        {"action": "TOUCH", "testId": "media-play", "label": "재생"},
+        {"action": "TOUCH", "testId": "avn-home", "label": "홈"},
+        {"action": "GEAR_D", "testId": "sig-gear-d", "label": "기어 D단"},
+        {"action": "SPEED_KMH", "testId": "sig-speed-11", "label": "차속 11 km/h", "value": 11},
+        {"action": "TOUCH", "testId": "home-settings", "label": "설정"}
+      ],
+      "checks": [
+        {"testId": "settings-state", "text": "주행 중 조작 제한", "where": "설정 상태"}
+      ],
+      "why": "10 km/h를 넘으면 설정을 잠가요."
+    },
+    {
+      "id": "M-03",
+      "title": "후진 중 전화가 걸려올 때",
+      "relatedTc": "TC-03",
+      "steps": [
+        {"action": "GEAR_R", "testId": "sig-gear-r", "label": "기어 R단 (후진)"},
+        {"action": "CALL_IN", "testId": "sig-call-in", "label": "전화 걸려옴"}
+      ],
+      "checks": [
+        {"testId": "screen-title", "text": "후방 카메라", "where": "맨 위 화면"}
+      ],
+      "why": "후진 중에는 전화가 와도 후방 카메라를 가리지 않아요."
+    },
+    {
+      "id": "M-04",
+      "title": "음악을 틀고 후진하기",
+      "relatedTc": "TC-02",
+      "steps": [
+        {"action": "TOUCH", "testId": "home-media", "label": "미디어"},
+        {"action": "TOUCH", "testId": "media-play", "label": "재생"},
+        {"action": "GEAR_R", "testId": "sig-gear-r", "label": "기어 R단 (후진)"}
+      ],
+      "checks": [
+        {"testId": "screen-title", "text": "후방 카메라", "where": "맨 위 화면"}
+      ],
+      "why": "후진하면 후방 카메라가 다른 화면보다 먼저 보여요."
+    },
+    {
+      "id": "M-05",
+      "title": "통화를 마치고 음악으로 돌아오기",
+      "steps": [
+        {"action": "TOUCH", "testId": "home-media", "label": "미디어"},
+        {"action": "TOUCH", "testId": "media-play", "label": "재생"},
+        {"action": "CALL_IN", "testId": "sig-call-in", "label": "전화 걸려옴"},
+        {"action": "TOUCH", "testId": "call-accept", "label": "전화 받기"},
+        {"action": "TOUCH", "testId": "call-end", "label": "전화 끊기"}
+      ],
+      "checks": [
+        {"testId": "screen-title", "text": "미디어", "where": "맨 위 화면"},
+        {"testId": "media-state", "text": "재생 중", "where": "미디어 상태"}
+      ],
+      "why": "통화가 끝나면 듣던 음악 화면으로 돌아가요."
+    },
+    {
+      "id": "M-06",
+      "title": "10 km/h에서 설정 열기",
+      "relatedTc": "TC-07",
+      "steps": [
+        {"action": "GEAR_D", "testId": "sig-gear-d", "label": "기어 D단"},
+        {"action": "SPEED_KMH", "testId": "sig-speed-10", "label": "차속 10 km/h", "value": 10},
+        {"action": "TOUCH", "testId": "home-settings", "label": "설정"}
+      ],
+      "checks": [
+        {"testId": "settings-state", "text": "조작 가능", "where": "설정 상태"}
+      ],
+      "why": "10 km/h까지는 설정을 잠그지 않아요."
+    }
+  ]
+}
