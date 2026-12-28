@@ -1,0 +1,142 @@
+/* 슬라이드 보기. 색과 부품은 demo.css를 그대로 써요.
+   컴퓨터와 PDF는 16:9 종이에 비례해서, 휴대폰은 화면에 맞춰 세로로 놓아요. */
+.slides {
+  --title: 3.7cqw; --text: 1.95cqw; --small: 1.5cqw; --gap: 2.6cqw; --pad: 5cqw;
+  height: 100vh; height: 100dvh; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, sans-serif;
+}
+.deck-top { display: grid; grid-template-columns: auto minmax(0, 720px) auto; justify-content: space-between; align-items: center; gap: 12px 32px; padding: 12px 24px; font-size: 15px; }
+.deck-top .tabs { grid-template-columns: repeat(7, 1fr); }
+.deck-top .tabs button { white-space: nowrap; }
+.deck-nav { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 12px 24px 16px; }
+.deck-nav span { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.deck-nav .btn { min-width: 104px; }
+
+.track { max-width: none; width: 100%; margin: 0; padding: 0; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; height: 100%; padding: 0 24px; scroll-snap-align: start; scroll-snap-stop: always; container-type: size; display: grid; place-items: center; }
+.paper { container-type: inline-size; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.body { height: 100%; padding: var(--pad); display: flex; flex-direction: column; justify-content: center; font-size: var(--text); line-height: 1.55; }
+.body h1, .body h2 { font-size: var(--title); line-height: 1.3; margin: 0 0 .35em; letter-spacing: -0.02em; text-wrap: balance; }
+.body h3 { font-size: 1.1em; margin: 0; line-height: 1.4; }
+.body p { margin: 0; }
+.body .small { font-size: var(--small); color: var(--soft); }
+.body .tag { font-size: .85em; padding: .05em .55em; border-radius: .4em; }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: calc(var(--gap) * 1.6); align-content: center; align-items: center; }
+.words .small { margin-top: 1.2em; }
+.words .name { margin: 0 0 .5em; }
+.sheet .small { margin-top: .8em; }
+.slides .matrix { font-size: var(--small); }
+.slides .matrix th, .slides .matrix td { padding: .62em .6em; }
+.slides .matrix small { font-size: .85em; }
+.slides .matrix .id { font-size: .9em; display: inline; }
+.box { display: inline-block; width: 1.25em; height: 1.25em; border: 2px solid #a9b0a8; border-radius: .3em; vertical-align: middle; }
+.miss { margin-top: 1.1em; padding: .7em .9em; border-radius: .6em; background: var(--red-bg); font-size: var(--small); }
+.miss b { display: block; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 1.4); margin-top: var(--gap); }
+figure { margin: 0; }
+figcaption { margin-top: .7em; font-size: var(--small); text-align: center; }
+/* 작은 화면 사진처럼 쓰므로 글자도 AVN 크기에 비례해요. */
+.slides .signals { display: none; }
+.slides .avn { padding: 2.2%; border-radius: 1em; }
+.slides .avn-screen { border-radius: .6em; aspect-ratio: 2 / 1; }
+.slides .avn-bar { font-size: 3.4cqw; }
+.slides .home, .slides .pill { min-height: 0; font-size: 3.8cqw; }
+.slides .tile { font-size: 4.2cqw; }
+.slides .right { outline: .16em solid var(--amber); outline-offset: .14em; }
+.slides .wrong { outline: .16em dashed #f3a59c; outline-offset: .14em; }
+.key { font-weight: 700; margin-left: .8em; }
+.key::before { content: ''; display: inline-block; width: 1em; height: .8em; margin-right: .4em; border: .16em solid #c08a12; border-radius: .25em; vertical-align: -.06em; }
+.key-wrong::before { border: .16em dashed var(--red); }
+
+.flow { list-style: none; margin: var(--gap) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
+.flow li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.flow li > :last-child { margin-top: 1em; }
+.flow p { font-size: var(--small); }
+.flow .avn-screen { aspect-ratio: 4 / 3; font-size: 5cqw; }
+.flow .avn-bar { font-size: 5cqw; }
+.flow .avn-title h3 { font-size: 7.6cqw; }
+.flow .big, .flow .notice { font-size: 7.6cqw; }
+.flow .notice { margin-bottom: 6cqw; }
+.flow .home, .flow .pill, .flow .row { font-size: 5.6cqw; }
+.flow .file { padding: 5% 8%; font-size: 1.24cqw; line-height: 1.45; border-radius: 1em; display: flex; flex-direction: column; justify-content: space-between; }
+.flow .file code { display: block; font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+.flow .file p { margin: 0; padding: .5em 0 0; border-top: 1px solid #3a4944; font-size: 1em; color: var(--amber); }
+.flow .finger { width: 12%; height: auto; aspect-ratio: 1; margin: 0; transform: translate(-50%, -50%); }
+
+.roles { width: 100%; margin-top: var(--gap); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.roles th, .roles td { padding: .8em 1em; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.roles thead > tr > * { font-weight: 700; padding-top: .6em; padding-bottom: .6em; }
+.roles tbody th { font-weight: 400; color: var(--soft); padding-left: 0; }
+.roles tr > :last-child { background: var(--green-bg); }
+.roles thead th:last-child { border-radius: .7em .7em 0 0; } .roles tbody tr:last-child td:last-child { border-radius: 0 0 .7em .7em; }
+.roles tbody tr:last-child > * { border-bottom: 0; }
+.roles tr > :first-child { width: 24%; }
+
+/* 손이 가는 횟수 그래프 */
+.chart { --plot: 24cqw; --manual: #c2780c; font-size: var(--small); line-height: 1.3; }
+.chart .legend { display: flex; flex-wrap: wrap; gap: .3em 1.4em; margin: 0 0 2.4em; }
+.legend b { flex: 0 0 100%; }
+.legend span::before { content: ''; display: inline-block; width: .8em; height: .8em; border-radius: .2em; margin-right: .45em; background: var(--green); }
+.legend .manual::before { background: var(--manual); }
+.legend .judge::before { background: #123f34; }
+.plot { position: relative; height: var(--plot); margin-left: 1.8em; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 2px solid var(--soft); }
+.plot .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.plot .grid span { position: absolute; right: 100%; margin-right: .6em; transform: translateY(-50%); color: var(--soft); font-variant-numeric: tabular-nums; }
+.group { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 6%; height: 100%; }
+.group > span { position: absolute; top: 100%; margin-top: .6em; color: var(--soft); }
+.bar { position: relative; width: 33%; display: flex; flex-direction: column; gap: 2px; }
+.bar > b { position: absolute; bottom: 100%; left: 0; right: 0; text-align: center; margin-bottom: .2em; background: var(--card); }
+.bar i { flex: 1 1 0; min-height: 0; background: var(--green); }
+.bar i:first-of-type { border-radius: .3em .3em 0 0; }
+.bar.manual i { background: var(--manual); }
+.bar i.judge { background: #123f34; }
+.chart-foot { height: 2em; }
+.about { margin-top: var(--gap); font-size: var(--text); border-top: 1px solid var(--line); }
+.about th { width: 7em; white-space: nowrap; }
+.about th, .about td { padding: .7em .4em; }
+.about a { overflow-wrap: anywhere; }
+
+/* 휴대폰(가로로 눕힌 경우 포함): 비율을 풀고 글자를 읽을 수 있는 크기로 고정해요. */
+@media screen and (max-width: 860px), screen and (max-height: 520px) {
+  .slides { --title: 24px; --text: 16px; --small: 14.5px; --gap: 16px; --pad: 20px; }
+  .deck-top { grid-template-columns: 1fr auto; padding: 8px 14px 10px; gap: 8px; }
+  .deck-top .tabs { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(7, auto); }
+  .deck-top .tabs button { font-size: 12.5px; padding-top: 6px; }
+  .deck-nav { padding: 10px 14px 12px; } .deck-nav .btn { flex: 1; }
+  .slide { padding: 0 10px; }
+  .paper { width: 100%; height: 100%; aspect-ratio: auto; overflow-y: auto; }
+  .body { height: auto; min-height: 100%; }
+  .slides .matrix th, .slides .matrix td { padding: .5em .3em; }
+  .slides .matrix th:first-child { padding-left: .7em; }
+  .miss { margin-top: 10px; }
+}
+@media screen and (max-width: 640px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .words .small { margin-top: .5em; } .words .name { margin: 0; }
+  .pair { grid-template-columns: 1fr; }
+  .slides .matrix .id { display: none; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .flow li { grid-row: auto; grid-template-rows: none; grid-template-columns: 41% 1fr; gap: 14px; align-items: center; }
+  .flow li > :last-child { margin-top: 0; }
+  .flow .file { font-size: 10.5px; line-height: 1.35; padding: 7px 11px; gap: 4px; }
+  .roles th, .roles td { padding: 9px 8px; font-size: 14.5px; }
+  .chart { --plot: 190px; font-size: 13.5px; }
+  .chart .legend { margin-bottom: 28px; }
+  .about th { width: 4.8em; }
+}
+@media screen and (max-height: 520px) { .deck-top { grid-template-columns: auto 1fr auto; } .deck-top .tabs { grid-column: 2; grid-row: 1; } }
+
+/* PDF: 한 장이 한 쪽 */
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  .slides { display: block; height: auto; overflow: visible; background: var(--card); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .deck-top, .deck-nav { display: none; }
+  .track { display: block; overflow: visible; }
+  .slide { width: 1280px; height: 720px; padding: 0; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  .paper { width: 1280px; border: 0; border-radius: 0; }
+}
