@@ -39,7 +39,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run SSOT E2E tests (TC-01 ~ TC-08)
+      - name: Run E2E tests (TC-01 ~ TC-08, 녹화 매크로, 첫 화면)
         run: npm run test:e2e
 
       - name: Upload Playwright reports & results

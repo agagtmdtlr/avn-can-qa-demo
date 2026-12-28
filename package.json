@@ -5,6 +5,8 @@
   "type": "module",
   "description": "가상 AVN·CAN 우선순위 상태 머신 데모 및 SSOT 기반 Playwright E2E/GitHub 이슈 자동화 패키지",
   "scripts": {
+    "start": "node scripts/serve.mjs 4173",
+    "test:macro": "playwright test macros record tour",
     "test:e2e": "playwright test",
     "test:e2e:bug1": "BUG_MODE=1 playwright test",
     "test:e2e:bug2": "BUG_MODE=2 playwright test",
